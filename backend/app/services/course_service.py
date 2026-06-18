@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
 
@@ -19,6 +21,9 @@ class CourseService:
         category: str | None = None,
         level: str | None = None,
         keyword: str | None = None,
+        price_min: Decimal | None = None,
+        price_max: Decimal | None = None,
+        is_free: bool | None = None,
         sort: str = "latest",
         page: int = 1,
         size: int = 12,
@@ -31,6 +36,13 @@ class CourseService:
         if keyword:
             pattern = f"%{keyword}%"
             query = query.filter(or_(Course.title.ilike(pattern), Course.description.ilike(pattern)))
+        if is_free is True:
+            query = query.filter(Course.price == 0)
+        else:
+            if price_min is not None:
+                query = query.filter(Course.price >= price_min)
+            if price_max is not None:
+                query = query.filter(Course.price <= price_max)
         if sort == "hot":
             query = query.order_by(Course.student_count.desc(), Course.created_at.desc())
         elif sort == "rating":

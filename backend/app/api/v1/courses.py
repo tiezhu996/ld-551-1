@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, Request
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_role
@@ -18,12 +20,26 @@ def list_courses(
     category: str | None = None,
     level: str | None = None,
     keyword: str | None = None,
+    price_min: Decimal | None = Query(None, ge=0),
+    price_max: Decimal | None = Query(None, ge=0),
+    is_free: bool | None = None,
     sort: str = "latest",
     page: int = 1,
     size: int = 12,
     db: Session = Depends(get_db),
 ):
-    total, items = CourseService.list_published(db, category=category, level=level, keyword=keyword, sort=sort, page=page, size=size)
+    total, items = CourseService.list_published(
+        db,
+        category=category,
+        level=level,
+        keyword=keyword,
+        price_min=price_min,
+        price_max=price_max,
+        is_free=is_free,
+        sort=sort,
+        page=page,
+        size=size,
+    )
     return PageResponse(total=total, page=page, size=size, items=items)
 
 

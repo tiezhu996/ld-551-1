@@ -26,6 +26,9 @@ export interface CourseQuery {
   category?: string
   level?: CourseLevel | ''
   keyword?: string
+  price_min?: number | ''
+  price_max?: number | ''
+  is_free?: boolean
   sort?: 'latest' | 'hot' | 'rating'
   page?: number
   size?: number

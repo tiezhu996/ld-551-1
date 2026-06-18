@@ -13,6 +13,28 @@
         <el-option label="进阶" :value="CourseLevel.INTERMEDIATE" />
         <el-option label="高级" :value="CourseLevel.ADVANCED" />
       </el-select>
+      <el-checkbox v-model="query.is_free" @change="onFreeChange">仅看免费课</el-checkbox>
+      <div class="price-range" :class="{ disabled: query.is_free }">
+        <el-input-number
+          v-model="query.price_min"
+          :min="0"
+          :precision="2"
+          :controls="false"
+          :disabled="!!query.is_free"
+          placeholder="最低价"
+          @change="load"
+        />
+        <span class="sep">-</span>
+        <el-input-number
+          v-model="query.price_max"
+          :min="0"
+          :precision="2"
+          :controls="false"
+          :disabled="!!query.is_free"
+          placeholder="最高价"
+          @change="load"
+        />
+      </div>
       <el-radio-group v-model="query.sort">
         <el-radio-button value="latest">最新</el-radio-button>
         <el-radio-button value="hot">最热</el-radio-button>
@@ -40,10 +62,28 @@ import { useCourseStore } from '@/stores/courseStore'
 import type { CourseQuery } from '@/types/course'
 
 const courseStore = useCourseStore()
-const query = reactive<CourseQuery>({ keyword: '', category: '', level: '', sort: 'latest', page: 1, size: 12 })
+const query = reactive<CourseQuery>({ keyword: '', category: '', level: '', sort: 'latest', page: 1, size: 12, price_min: '', price_max: '', is_free: false })
+
+function onFreeChange(val: boolean) {
+  if (val) {
+    query.price_min = ''
+    query.price_max = ''
+  }
+  load()
+}
+
+function buildParams(): Record<string, unknown> {
+  const params: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(query)) {
+    if (value === '' || value === undefined || value === null) continue
+    if (key === 'is_free' && value === false) continue
+    params[key] = value
+  }
+  return params
+}
 
 function load() {
-  courseStore.fetchCourses(query)
+  courseStore.fetchCourses(buildParams())
 }
 
 watch(() => query.sort, load)
@@ -65,5 +105,28 @@ onMounted(load)
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   background: #fff;
+}
+
+.price-range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.price-range.disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.price-range .sep {
+  color: #9ca3af;
+}
+
+.price-range :deep(.el-input-number) {
+  width: 100%;
+}
+
+.price-range :deep(.el-input__inner) {
+  text-align: center;
 }
 </style>
